@@ -2,12 +2,61 @@ import { chromium } from "playwright";
 import fs from "fs";
 
 const scenes = [
-  "scene1: Wide shot of घना, बारिश भरा जंगल, हल्की धुंध तैर रही है, camera slow pan on पानी से भीगी पत्तियां और कीचड़ भरी जमीन, sound: हल्की बारिश की टप-टप और दूर से पंछियों की किलकारी, character: युवक धीरे-धीरे कदम रखता है, हाथों में छड़ी, mood: उत्सुकता और हल्की सावधानी, light: धुंध में सूरज की हल्की किरणें पत्तियों पर चमकती हैं",
-  "scene2: Close-up of युवक के हाथ सूखी और गीली पत्तियां चुनते हुए, camera shows धरती पर गिरते पानी के बूँदों की चमक, sound: हाथों से पत्तियां छूने की खड़खड़ाहट, movement: धीरे-धीरे झुककर छोटे टहनियां इकट्ठा करता, mood: ध्यान और नर्म उत्सुकता, environment: चारों ओर हरे पेड़, भुरभुरी मिट्टी, छोटे पौधे",
-  "scene3: Wide shot of युवक नदी किनारे पहुँचता है, camera shows पानी की सतह पर हल्की रौशनी और छोटे लहरों का नजारा, sound: नदी का बहाव और बारिश की हल्की आवाज़, movement: पानी में हाथ डालकर पानी छानता, गहरा साँस लेता, mood: राहत और प्राकृतिक जुड़ाव, light: पानी पर सूरज की टुकड़ों जैसी किरणें",
-  "scene53: Close-up of युवक हाथों से सिर के पास पत्ते लगाता और आराम करता, camera focuses on हाथ और पत्ते, sound: बारिश और आग की हल्की आवाज़, movement: धीरे-धीरे adjustment करता, mood: आराम और संतोष, environment: नर्म पत्ते, बरसाती झोपड़ी",
-  "scene54: Wide shot of बाहर जंगल में बारिश की टप-टप और धुंध का slow pan, camera shows trees, river, mist, shadow play, sound: बारिश और नदी का हल्का बहाव, movement: natural slow motion feel, mood: magical-realism और cozy forest, light: धुंध में सूरज की हल्की रौशनी",
-  "scene55: Medium shot of युवक पूरी तरह सो चुका, आग धीरे-धीरे जलती रहती, camera shows झोपड़ी और बाहर का संयोजन, sound: बारिश की टप-टप और जंगल की हल्की आवाज़, movement: stillness, mood: ultimate peace, safe, connected with nature, light: आग की हल्की चमक, शांत magical forest feel",
+  "scene1: घना जंगल wide shot में फैला हुआ है, हल्की बारिश हो रही है, mist धीरे-धीरे पेड़ों के बीच तैर रही है, footsteps की आवाज़ गीली पत्तियों पर softly गूंज रही है, young Indian man धीरे-धीरे पेड़ों के बीच चलता है, हाथों से पत्तियों को महसूस करता, camera close-up on उसके पैरों के पास बहते पानी की छोटी धार, birds की हल्की चहचहाहट और distant thunder भी सुनाई दे रही है",
+  "scene2: Close-up of उसके हाथ, छोटे-छोटे sticks और पत्तियां जमा करते हुए, camera धीरे-धीरे ऊपर उठता है और उसके सामने वाले छोटे clearing को दिखाता है, rain drops उसके चेहरे पर softly गिर रही हैं, forest की softness और moisture feel हो रही है, sound: dripping water और हल्की wind, mood: curiosity और हल्का आराम",
+  "scene3: Wide shot of river bank, flowing water softly reflect कर रहा है canopy से filtered light, man धीरे-धीरे पत्थरों पर कदम रखते हुए नदी के पास पहुंचता है, camera low angle, water surface पर small ripples दिखा रहा है, he bends down और पानी को हाथों से महसूस करता है, sound: flowing water, distant birds, fog lightly cover कर रहा है surroundings",
+  "scene4: Medium shot: वह नदी से पानी भरने के लिए large leaf use करता है, close-up: leaf में पानी जमा होते हुए, हल्की drops नीचे girti हैं, rain continues softly, damp smell महसूस होती है, camera slowly pan करता है उसके face पर, slight smile दिख रहा है, sound: dripping water, gentle rustling of leaves",
+  "scene5: Wide shot: forest clearing, sun rays softly canopy से filter हो रहे हैं, he lays collected sticks और leaves एक छोटी pile में, camera tracking: उसके hands carefully stones arrange कर रहे हैं fire preparation के लिए, light mist अभी भी floating है, rain की हल्की आवाज़ background में, mood: serenity, slow-living warmth",
+  "scene6: Close-up: हाथों से small branches arrange कर रहे हैं fire pit में, camera slightly above, दिखा रहा है circular pattern of sticks, small droplets sticks पर softly गिर रहे हैं, sound: subtle rustling, distant river flow, man softly humming या deep breath लेता है, content feeling",
+  "scene7: Medium shot: वह bamboo और large leaves से अपना hut बनाने लगता है, camera side angle, दिखा रहा है leaves को structure में लगाते हुए, rain continue softly, soil slightly muddy हो चुका है, hands carefully tie और stack कर रहे हैं leaves और sticks, sound: soft rain on leaves, sticks gently tapping",
+  "scene8: Wide shot: hut slowly take shape, roof partially covered, camera top-down, दिखा रहा है forest floor की texture, wet soil और scattered leaves, man step back, structure check करता है, mood: subtle satisfaction और connection with environment, light: canopy filtered, soft golden tone",
+  "scene9: Close-up: stones पर dry leaves arrange कर fire ignite करने की कोशिश, camera slightly side, smoke उठते हुए और glowing embers दिखा रहा है, sound: small crackling of fire, rain patter, man hands slightly warm हो रही हैं fire से, mood: warmth, slow sense of accomplishment",
+  "scene10: Medium shot: small pot में water boil करते हुए, steam gently rise करता है, aroma of fresh forest herbs fill होती air, camera low angle: stirring motion of wooden stick, sound: boiling water, fire crackle, occasional drip from leaves, mood: calm, cozy, satisfying",
+  // "scene11: Close-up: hands carefully vegetables chop करते हैं on flat stone, camera top-down, slight drizzle reflect होती surface पर, small insects chirping in background, forest alive feel, man soft humming, rhythmic chopping, mood: peaceful engagement with nature",
+  // "scene12: Medium shot: fire के ऊपर cooking pot, gentle steam curl कर रहा है, camera focus on bubbling water and vegetables slowly cook होते, rain softly pattering hut roof पर, he occasionally stir करता है, small smile with satisfaction, sound: bubbling, rain, distant bird chirp",
+  // "scene13: Wide shot: surrounding forest, sunset light slowly canopy में filter हो रही है, man sitting cross-legged near fire, gently stirring food, smoke और light mist merge हो रहे हैं, mood: calm evening, forest embrace, camera slowly zoom out to show him small in big forest",
+  // "scene14: Close-up: firewood carefully stacked for night, small embers still glowing, hands adjust sticks for slow burn, rain light, wet soil reflect soft glow of fire, sound: subtle crackle, distant river murmur, mood: quiet care, nurturing environment",
+  // "scene15: Medium shot: hut interior, man place leaves and thin bamboo mat for sleeping, camera low angle, gentle flicker of fire light illuminate walls, soft shadows on walls from canopy filtered light, sound: rain, occasional forest sounds, mood: warmth, safe, connected with forest",
+  // "scene16: Close-up: hands pouring fresh river water into small cup, gentle sip, camera focus: ripples in water reflect fire glow, rain continue softly, humidity feel हो रही है, mood: refreshment, satisfaction from simple things",
+  // "scene17: Wide shot: man collecting small fruits and edible roots from nearby forest, camera tracking slow, footsteps softly mud में, leaves dripping water, small insects move quietly, mood: patient gathering, serene connection with nature",
+  // "scene18: Medium shot: arranging collected fruits near cooking area, camera close-up: colors, textures subtly highlight, rain softly pattering, mist swirl around, mood: subtle joy, peaceful engagement",
+  // "scene19: Close-up: stirring cooked vegetables gently in pot, camera above, steam curl gracefully, hand slowly season with forest herbs, sound: bubbling, rain, distant chirping, mood: contentment, warm anticipation of meal",
+  // "scene20: Wide shot: sunset fading, forest shadows grow long, man eat slowly, mindful, sitting near fire, camera slightly behind, view of forest expanse, mood: slow-living, peaceful satisfaction",
+  // "scene21: Medium shot: gently tending fire, adding small twigs for slow burn, camera focus on glowing embers and smoke curl, rain slightly soften, evening air humid, mood: nurturing, calm maintenance of survival",
+  // "scene22: Close-up: hands arranging leftover leaves to cover food pot for night, camera top-down, subtle textures of wet leaves visible, sound: gentle patter, forest life continue, mood: care, preparation, cozy atmosphere",
+  // "scene23: Wide shot: surrounding forest night setting, mist rolling low, camera pan: stars barely visible, canopy thick, man sit quietly, listening to rain and river, mood: reflective, intimate connection with environment",
+  // "scene24: Medium shot: adjusting hut structure slightly, checking for leaks, camera side angle: soft shadows and fire glow visible, rain patter soft, ambient forest sounds, mood: mindful protection, subtle satisfaction",
+  // "scene25: Close-up: hands folding bamboo mat, placing under hut roof for sleep, camera slightly above, textures of wet leaves and bamboo visible, sound: dripping water, distant insect chirps, mood: calm, ready for rest",
+  // "scene26: Medium shot: lying down under hut, gentle fire glow on face, camera slow pan across hut interior, cozy feel, rain continue, soft rhythm, forest night alive, mood: security, warmth, comfort",
+  // "scene27: Close-up: face relaxed, slight smile, listening to forest sounds, camera slowly zoom out to show small hut in big forest, fire glow still flicker, gentle smoke rising, mood: serenity, magical realism touch",
+  // "scene28: Wide shot: forest morning, mist lightly covering trees, man wake up slowly, stretch hands, barefoot on wet soil, camera low angle: dew dripping, sunlight soft, sound: morning birds, dripping water, gentle breeze, mood: fresh start, peaceful anticipation",
+  // "scene29: Medium shot: collecting fresh sticks and dry leaves for morning fire, camera close-up: hands carefully select, small pile arrange, rain continue light drizzle, soil moist, mood: mindful activity, gentle preparation",
+  // "scene30: Close-up: small fire lit, smoke curl gently, camera focus: embers glow, leaves dry slowly, sound: crackle, soft forest ambiance, mood: warmth, slow rhythm of morning",
+  // "scene31: Medium shot: cooking morning vegetarian porridge in small pot, camera top-down: stirring motion, steam curl gracefully, forest sounds mix with rain drizzle, mood: calm, cozy, sensory satisfaction",
+  // "scene32: Wide shot: river bank, man fetches fresh water in leaf container, camera low angle: ripples reflect canopy light, sound: flowing river, distant birds chirp, mood: gentle morning routine, connection with environment",
+  // "scene33: Close-up: hands wash small pot with river water gently, camera slightly side: reflections on wet stones, mood: quiet satisfaction, slow-living harmony",
+  // "scene34: Medium shot: inspecting hut, adjusting leaves on roof, camera top-down: dew on leaves, soft shadows, rain stops slightly, soft sunlight filter through canopy, mood: care, attention to small details",
+  // "scene35: Wide shot: walking through forest, picking edible roots and small fruits, camera tracking slow, footsteps gentle, leaves dripping, soft wind rustle, mood: patient gathering, peaceful interaction with nature",
+  // "scene36: Close-up: arranging food ingredients near fire area, camera top-down: colors, textures, subtle steam from earlier cooking, sound: soft forest ambiance, mood: mindful, cozy preparation",
+  // "scene37: Medium shot: cooking vegetables, stirring gently, steam curl, camera side angle: glowing embers, soft reflections on pot, sound: bubbling, distant river, birds, mood: calm, sensory warmth",
+  // "scene38: Wide shot: forest afternoon, light filter through misty canopy, man eat slowly, savoring each bite, camera slightly behind: forest expanse, gentle movement of leaves, mood: slow-living, contentment",
+  // "scene39: Close-up: tending fire, adding twigs for steady burn, camera above: glowing embers, smoke swirl, sound: subtle crackle, distant insects, mood: nurturing, connection with survival",
+  // "scene40: Medium shot: arranging leftover leaves and small fruits for storage, camera top-down: textures visible, forest ambiance, mood: mindful, organized, cozy",
+  // "scene41: Wide shot: evening setting, soft golden light, mist low, man sit quietly near fire, camera slow pan: trees, river reflection, mood: reflective, serene",
+  // "scene42: Close-up: hands adjust bamboo mat and leaves for night, camera low angle: textures of wet leaves, soft fire glow, sound: gentle rain patter, distant river, mood: calm preparation, cozy nesting",
+  // "scene43: Medium shot: lying under hut, watching fire flicker, camera side angle: shadows dance on hut walls, rain softly, humidity, forest alive, mood: comfort, warmth, magical realism",
+  // "scene44: Close-up: face relaxed, listening to subtle forest whispers, camera slow zoom out to show hut nestled in dense forest, fire glow gentle, smoke rising, mood: serenity, intimate connection with nature",
+  // "scene45: Wide shot: night deep, forest quiet, mist low, camera pan: stars barely visible through thick canopy, man sleeping peacefully, wrapped in leaves, sound: soft rain, distant insects, mood: safety, calm, cozy",
+  // "scene46: Medium shot: early morning, soft light filter through canopy, man wakes slowly, stretches, feet touch dew-soaked soil, camera low angle: small puddles, dripping leaves, mood: fresh start, gentle anticipation",
+  // "scene47: Close-up: hands pick small sticks and dry leaves for morning fire, camera top-down: textures visible, soft dew, mood: mindful, slow-living practice",
+  // "scene48: Medium shot: lighting small fire, smoke curl gently, camera side angle: embers glow, wet leaves dry slowly, sound: crackle, soft forest ambient, mood: warmth, sensory satisfaction",
+  // "scene49: Wide shot: river bank, man fills fresh water in leaf containers, camera low angle: ripples reflect morning light, sound: flowing river, distant birds, mood: serene, routine survival activity",
+  // "scene50: Medium shot: cooking morning food, stirring pot gently, camera top-down: steam curl, subtle forest aroma, sound: bubbling, rain drops occasionally, mood: calm, cozy, slow rhythm",
+  // "scene51: Close-up: arranging cooked food and leaves near fire, camera side angle: textures, steam rising, mood: mindful, cozy preparation",
+  // "scene52: Wide shot: forest afternoon, man eat slowly, savoring taste, camera slightly behind: gentle movement of leaves, soft wind, mood: contentment, slow-living harmony",
+  // "scene53: Medium shot: tending fire, arranging wood for evening burn, camera close-up: glowing embers, smoke gently rise, sound: crackle, distant forest ambiance, mood: nurturing, calm",
+  // "scene54: Wide shot: evening mist, soft golden light through canopy, man sit quietly near fire, listening to forest and river, camera pan slowly: vast forest expanse, mood: reflective, cozy, connected",
+  // "scene55: Close-up: lying under hut, fire glow on face, soft rain patter, camera slowly zoom out to show small hut in dense forest, sound: night forest whispers, gentle river flow, mood: serenity, warmth, magical realism closure",
 ];
 
 const character =
@@ -94,7 +143,7 @@ Image Prompt:
     const taggedPrompt = `Scene ${sceneNumber}\n${imagePrompt}`;
     // 👉 Extract ONLY image prompt (before Motion Prompt)
     const imageOnlyPrompt = taggedPrompt.split(/Motion Prompt:/i)[0].trim();
-    await flowInput.fill(imageOnlyPrompt + "Character reference:" + character);
+    await flowInput.fill(imageOnlyPrompt);
     await flowPage.keyboard.press("Enter");
 
     console.log("Prompt sent to Flow");
