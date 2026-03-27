@@ -2,6 +2,9 @@ import { chromium } from "playwright";
 import fs from "fs";
 
 const scenes = [
+  "scene1: Wide shot of घना, बारिश भरा जंगल, हल्की धुंध तैर रही है, camera slow pan on पानी से भीगी पत्तियां और कीचड़ भरी जमीन, sound: हल्की बारिश की टप-टप और दूर से पंछियों की किलकारी, character: युवक धीरे-धीरे कदम रखता है, हाथों में छड़ी, mood: उत्सुकता और हल्की सावधानी, light: धुंध में सूरज की हल्की किरणें पत्तियों पर चमकती हैं",
+  "scene2: Close-up of युवक के हाथ सूखी और गीली पत्तियां चुनते हुए, camera shows धरती पर गिरते पानी के बूँदों की चमक, sound: हाथों से पत्तियां छूने की खड़खड़ाहट, movement: धीरे-धीरे झुककर छोटे टहनियां इकट्ठा करता, mood: ध्यान और नर्म उत्सुकता, environment: चारों ओर हरे पेड़, भुरभुरी मिट्टी, छोटे पौधे",
+  "scene3: Wide shot of युवक नदी किनारे पहुँचता है, camera shows पानी की सतह पर हल्की रौशनी और छोटे लहरों का नजारा, sound: नदी का बहाव और बारिश की हल्की आवाज़, movement: पानी में हाथ डालकर पानी छानता, गहरा साँस लेता, mood: राहत और प्राकृतिक जुड़ाव, light: पानी पर सूरज की टुकड़ों जैसी किरणें",
   "scene53: Close-up of युवक हाथों से सिर के पास पत्ते लगाता और आराम करता, camera focuses on हाथ और पत्ते, sound: बारिश और आग की हल्की आवाज़, movement: धीरे-धीरे adjustment करता, mood: आराम और संतोष, environment: नर्म पत्ते, बरसाती झोपड़ी",
   "scene54: Wide shot of बाहर जंगल में बारिश की टप-टप और धुंध का slow pan, camera shows trees, river, mist, shadow play, sound: बारिश और नदी का हल्का बहाव, movement: natural slow motion feel, mood: magical-realism और cozy forest, light: धुंध में सूरज की हल्की रौशनी",
   "scene55: Medium shot of युवक पूरी तरह सो चुका, आग धीरे-धीरे जलती रहती, camera shows झोपड़ी और बाहर का संयोजन, sound: बारिश की टप-टप और जंगल की हल्की आवाज़, movement: stillness, mood: ultimate peace, safe, connected with nature, light: आग की हल्की चमक, शांत magical forest feel",
@@ -86,7 +89,12 @@ Image Prompt:
     // STEP 3 → Send to Flow
     await flowPage.bringToFront();
     const flowInput = flowPage.locator('div[contenteditable="true"]').first();
-    await flowInput.fill(imagePrompt + "Character reference:" + character);
+    const sceneNumber = scene.match(/Scene\s*(\d+)/i)?.[1] || i + 1;
+    // attach scene number to prompt
+    const taggedPrompt = `Scene ${sceneNumber}\n${imagePrompt}`;
+    // 👉 Extract ONLY image prompt (before Motion Prompt)
+    const imageOnlyPrompt = taggedPrompt.split(/Motion Prompt:/i)[0].trim();
+    await flowInput.fill(imageOnlyPrompt + "Character reference:" + character);
     await flowPage.keyboard.press("Enter");
 
     console.log("Prompt sent to Flow");
