@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import fs from "fs";
 
 const scenes = [
+ 
   "scene1: घना जंगल wide shot में फैला हुआ है, हल्की बारिश हो रही है, mist धीरे-धीरे पेड़ों के बीच तैर रही है, footsteps की आवाज़ गीली पत्तियों पर softly गूंज रही है, young Indian man धीरे-धीरे पेड़ों के बीच चलता है, हाथों से पत्तियों को महसूस करता, camera close-up on उसके पैरों के पास बहते पानी की छोटी धार, birds की हल्की चहचहाहट और distant thunder भी सुनाई दे रही है",
   "scene2: Close-up of उसके हाथ, छोटे-छोटे sticks और पत्तियां जमा करते हुए, camera धीरे-धीरे ऊपर उठता है और उसके सामने वाले छोटे clearing को दिखाता है, rain drops उसके चेहरे पर softly गिर रही हैं, forest की softness और moisture feel हो रही है, sound: dripping water और हल्की wind, mood: curiosity और हल्का आराम",
   "scene3: Wide shot of river bank, flowing water softly reflect कर रहा है canopy से filtered light, man धीरे-धीरे पत्थरों पर कदम रखते हुए नदी के पास पहुंचता है, camera low angle, water surface पर small ripples दिखा रहा है, he bends down और पानी को हाथों से महसूस करता है, sound: flowing water, distant birds, fog lightly cover कर रहा है surroundings",
@@ -59,54 +60,37 @@ const scenes = [
   // "scene55: Close-up: lying under hut, fire glow on face, soft rain patter, camera slowly zoom out to show small hut in dense forest, sound: night forest whispers, gentle river flow, mood: serenity, warmth, magical realism closure",
 ];
 
-const character =
-  "A calm, young Indian man , short black hair slightly damp from rain, wearing simple brown-colored clothes (loose shirt and trousers), barefoot on wet forest floor,  painterly Ghibli-inspired hand-painted illustration, clean gentle linework";
 
 async function startAutomation() {
   console.log("Connecting to Chrome...");
 
   const browser = await chromium.connectOverCDP("http://localhost:9222");
-
   const context = browser.contexts()[0];
-
   const pages = context.pages();
 
   let chatgptPage;
-  let flowPage;
+  let geminiPage;
 
-  // detect tabs
   for (const page of pages) {
     const url = page.url();
-
-    if (url.includes("chatgpt.com") || url.includes("chat.openai.com")) {
-      chatgptPage = page;
-    }
-
-    if (url.includes("labs.google") || url.includes("flow")) {
-      flowPage = page;
-    }
+    if (url.includes("chat.openai.com") || url.includes("chatgpt.com")) chatgptPage = page;
+    if (url.includes("gemini.google.com")) geminiPage = page;
   }
 
-  if (!chatgptPage) {
-    console.log("ChatGPT tab not found");
-    return;
-  }
-
-  if (!flowPage) {
-    console.log("Flow tab not found");
+  if (!chatgptPage || !geminiPage) {
+    console.log("Required tabs not found");
     return;
   }
 
   console.log("Tabs detected");
 
-  // ChatGPT editor
   const editor = chatgptPage.locator('div[contenteditable="true"]').first();
-
   await editor.waitFor({ timeout: 60000 });
+
+  if (!fs.existsSync("downloads")) fs.mkdirSync("downloads");
 
   for (let i = 0; i < scenes.length; i++) {
     const scene = scenes[i];
-
     console.log("Processing:", scene);
 
     // STEP 1 → ChatGPT
@@ -122,82 +106,60 @@ Image Prompt:
 
     await chatgptPage.waitForTimeout(25000);
 
-    // STEP 2 → Extract Prompt
+    // STEP 2 → Extract Image Prompt
     const messages = chatgptPage.locator(".markdown");
     const lastMessage = messages.last();
     const responseText = await lastMessage.innerText();
 
-    const match = responseText.match(
-      /Image Prompt[:\s]*([\s\S]*?)(Video Prompt|$)/,
-    );
-
+    const match = responseText.match(/Image Prompt[:\s]*([\s\S]*?)(Video Prompt|$)/);
     if (!match) continue;
 
     const imagePrompt = match[1].trim();
+      // 👉 Extract ONLY image prompt (before Motion Prompt)
+    const imageOnlyPrompt = imagePrompt.split(/Motion Prompt:/i)[0].trim();
 
-    // STEP 3 → Send to Flow
-    await flowPage.bringToFront();
-    const flowInput = flowPage.locator('div[contenteditable="true"]').first();
-    const sceneNumber = scene.match(/Scene\s*(\d+)/i)?.[1] || i + 1;
-    // attach scene number to prompt
-    const taggedPrompt = `Scene ${sceneNumber}\n${imagePrompt}`;
-    // 👉 Extract ONLY image prompt (before Motion Prompt)
-    const imageOnlyPrompt = taggedPrompt.split(/Motion Prompt:/i)[0].trim();
-    await flowInput.fill(imageOnlyPrompt);
-    await flowPage.keyboard.press("Enter");
+    // STEP 3 → Send Prompt to Gemini
+    await geminiPage.bringToFront();
+    const geminiInput = geminiPage.locator('div[contenteditable="true"], textarea').first();
+    const sceneNumber = scene.match(/scene(\d+)/i)?.[1] || i + 1;
+    const taggedPrompt = `Scene ${sceneNumber}\n${imageOnlyPrompt}`;
+    await geminiInput.fill(taggedPrompt);
+    await geminiPage.keyboard.press("Enter");
 
-    console.log("Prompt sent to Flow");
+    console.log(`Prompt sent to Gemini for Scene ${sceneNumber}`);
 
-    //   // STEP 4 → Wait for image
-    //   const images = flowPage.locator("img[src]");
+    // STEP 4 → Wait for 1 minute for image generation
+    await geminiPage.waitForTimeout(60000);
 
-    //   await images.nth(2).waitFor({ timeout: 180000 });
+    // STEP 5 → Wait for the AI-generated image and download
+    const images = geminiPage.locator('img.image.animate.loaded[alt*="AI generated"]');
 
-    //   // ✅ THIS IS THE MAIN CHANGE (2nd generated image)
-    //   const secondImage = images.nth(2);
+    // Wait until at least one generated image is visible
+    await images.first().waitFor({ timeout: 120000 }); // 2 min max
 
-    //   await secondImage.click();
+    const imageHandle = await images.first().elementHandle();
+    if (!imageHandle) {
+      console.log("No generated image found for Scene", sceneNumber);
+      continue;
+    }
 
-    //   console.log("Opened 2nd image");
+    // Convert blob image to base64 via canvas
+    const base64 = await geminiPage.evaluate((img) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      return canvas.toDataURL("image/png"); // base64 PNG 
+    }, imageHandle);
 
-    //   // STEP 5 → Extract image
-    //   const previewImage = flowPage.locator("img").last();
-    //   await previewImage.waitFor({ timeout: 60000 });
-
-    //   const base64 = await flowPage.evaluate(
-    //     (img) => {
-    //       const canvas = document.createElement("canvas");
-    //       canvas.width = img.naturalWidth;
-    //       canvas.height = img.naturalHeight;
-
-    //       const ctx = canvas.getContext("2d");
-    //       ctx.drawImage(img, 0, 0);
-
-    //       return canvas.toDataURL("image/jpeg", 0.95);
-    //     },
-    //     await previewImage.elementHandle(),
-    //   );
-
-    //   const base64Data = base64.replace(/^data:image\/jpeg;base64,/, "");
-
-    //   // STEP 6 → Save image (INSIDE LOOP ✅)
-    //   if (!fs.existsSync("downloads")) {
-    //     fs.mkdirSync("downloads");
-    //   }
-
-    //   const filePath = `downloads/scene_${i + 1}.jpg`;
-
-    //   fs.writeFileSync(filePath, base64Data, "base64");
-
-    //   console.log("Saved:", filePath);
-
-    //   // STEP 7 → Close preview
-    //   await flowPage.keyboard.press("Escape");
-
-    //   await flowPage.waitForTimeout(2000);
+    const base64Data = base64.replace(/^data:image\/png;base64,/, "");
+    const filePath = `downloads/scene_${sceneNumber}.png`;
+    fs.writeFileSync(filePath, base64Data, "base64");
+    console.log("Downloaded:", filePath);
   }
+
+  console.log("All scenes processed!");
 }
 
 startAutomation();
-
-// & "C:\Program Files\Google\Chrome\Application\chrome.exe" --remote-debugging-port=9222 --user-data-dir="C:\chrome-debug"
